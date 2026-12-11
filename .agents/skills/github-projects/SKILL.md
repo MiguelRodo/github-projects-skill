@@ -5,7 +5,8 @@ metadata:
     github-pinned: main
     github-ref: refs/heads/main
     github-repo: https://github.com/MiguelRodo/github-projects-skill
-    github-tree-sha: fb477ebbee9a8483c3c48cacdec58679d530b2d7
+    github-repo-id: "819277233"
+    github-tree-sha: 0d0ae90a7e7b686ffd8e5600d3a27df8512b0013
 name: github-projects
 ---
 # GitHub Project administration
