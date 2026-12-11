@@ -316,6 +316,10 @@ def ensure_comment(gh: str, repository: str, issue: int, body: str) -> tuple[dic
 
 
 def main() -> int:
+    if sys.argv[1:] == ["--capabilities"]:
+        print("github-projects/queue-unattended/v1")
+        return 0
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--contract", required=True)
     parser.add_argument("--root", required=True)
@@ -324,6 +328,7 @@ def main() -> int:
     parser.add_argument("--gh", default=os.environ.get("PROJECTS_GH_BIN", "gh"))
     parser.add_argument("--projects", default=os.environ.get("PROJECTS_BIN", "projects"))
     parser.add_argument("--review-result", help="JSON review approval for a prior reviewContext")
+    parser.add_argument("--unattended", action="store_true", help="Skip agent work and all required reviews before any mutation")
     args = parser.parse_args()
 
     classifier_path = Path(__file__).with_name("queue-classify.py")
@@ -355,6 +360,14 @@ def main() -> int:
 
     classified.setdefault("repository", args.repository)
     classified.setdefault("issue", args.issue)
+
+    if args.unattended:
+        # Reviews of either timing must leave the entire item untouched.
+        if classified.get("classification") == "needs_agent":
+            return emit(receipt(classified, "needs_agent", [], reason=classified.get("reason")))
+        review = classified.get("review")
+        if classified.get("classification") == "deterministic" and isinstance(review, dict) and review.get("timing") in {"before", "after"}:
+            return emit(receipt(classified, "review_required", [], reason="queue.execute.unattended_review_skipped"))
 
     if classified.get("classification") != "deterministic":
         if classified.get("classification") == "needs_agent":
@@ -426,6 +439,8 @@ def main() -> int:
             return emit(value)
 
     if shutil.which(args.projects) is None:
+        if args.unattended:
+            return emit(receipt(classified, "blocked", [], reason="queue.execute.projects_unavailable"))
         return emit(agent_fallback_receipt(
             classified,
             args.gh,

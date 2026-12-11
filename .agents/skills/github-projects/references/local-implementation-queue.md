@@ -434,3 +434,13 @@ On ambiguity, stale state, missing permission, unsupported mutation, suspicious 
 If the contract has no `Chat implementation label`, the label cannot be created safely, or the current surface cannot add the label or authority comment, fall back to the smallest executable command/readback handoff. Do not invent a queue configuration that the repository has not declared.
 
 Substantive task work is outside this queue and requires a separate explicit non-queue invocation.
+
+### Unattended deterministic execution
+
+`queue-execute.py --capabilities` advertises `github-projects/queue-unattended/v1`.
+With `--unattended`, classification and authority validation are unchanged.
+Unstructured or unsupported requests return `needs_agent` without agent context.
+Required before or after reviews return `review_required` before any mutation,
+including completion comments and label removal. Review approvals do not bypass
+this guard. Missing required tools and access/readback failures remain blocked
+or partial failures. The default execution and review-resume paths are unchanged.

@@ -336,6 +336,7 @@ def execute(
     scenario: str,
     projects: Path | None = None,
     review_result: dict | None = None,
+    unattended: bool = False,
 ) -> tuple[dict, dict, list[str], list[str]]:
     state_path = tmp / f"{scenario}.json"
     state_path.write_text(json.dumps(initial_state(scenario)), encoding="utf-8")
@@ -366,6 +367,8 @@ def execute(
         "--projects",
         str(projects or tmp / "projects"),
     ]
+    if unattended:
+        command += ["--unattended"]
     if review_result is not None:
         review_path = tmp / f"{scenario}-review-result.json"
         review_path.write_text(json.dumps(review_result), encoding="utf-8")
@@ -419,6 +422,24 @@ def main() -> None:
             path = tmp / name
             path.write_text(content, encoding="utf-8")
             path.chmod(0o755)
+
+        for scenario, expected in (("before", "review_required"), ("after", "review_required"),
+                                   ("needs_agent", "needs_agent"), ("unsupported", "needs_agent")):
+            value, state, gh_writes, project_writes = execute(tmp, scenario, unattended=True)
+            assert value["status"] == expected, value
+            assert value["operations"] == []
+            assert state["queued"] and state["open"]
+            assert not gh_writes and not project_writes
+            assert "agentContext" not in value and "reviewContext" not in value
+        value, state, gh_writes, project_writes = execute(
+            tmp, "happy", projects=tmp / "missing", unattended=True
+        )
+        assert value["status"] == "blocked", value
+        assert value["reason"] == "queue.execute.projects_unavailable"
+        assert not gh_writes and not project_writes and state["queued"]
+        assert "agentContext" not in value
+        value, state, _, _ = execute(tmp, "happy", unattended=True)
+        assert value["status"] == "applied_verified" and not state["queued"]
 
         receipt, state, gh_writes, project_writes = execute(tmp, "happy")
         assert receipt["status"] == "applied_verified", receipt
