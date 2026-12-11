@@ -152,6 +152,8 @@ if method == "GET" and endpoint.startswith("repos/octo/issues/issues/42/comments
         envelope["spec"]["actions"].append(
             {"kind": "issue.label.add", "name": "triage"}
         )
+    if scenario == "invalid":
+        envelope["spec"]["shape"] = "invalid"
     if scenario == "large_context":
         authority = "PJ implementation authority: " + ("x" * 20000)
     elif scenario in {"needs_agent", "handoff_stale"}:
@@ -162,6 +164,8 @@ if method == "GET" and endpoint.startswith("repos/octo/issues/issues/42/comments
             + json.dumps(envelope)
             + "\n```"
         )
+    if scenario == "malformed":
+        authority = "PJ implementation authority:\n```json\n{broken\n```"
     if scenario == "no_authority":
         comments = []
     elif scenario == "large_context":
@@ -180,6 +184,8 @@ if method == "GET" and endpoint.startswith("repos/octo/issues/issues/42/comments
             "created_at": "2026-09-16T12:00:00Z",
             "updated_at": "2026-09-16T12:00:00Z",
         }]
+    if scenario == "edited":
+        comments[0]["updated_at"] = "2026-09-17T12:00:00Z"
     comments += state["comments"]
     print(json.dumps([comments]))
     sys.exit(0)
@@ -431,6 +437,12 @@ def main() -> None:
             assert state["queued"] and state["open"]
             assert not gh_writes and not project_writes
             assert "agentContext" not in value and "reviewContext" not in value
+        for scenario in ("invalid", "malformed", "edited"):
+            value, state, gh_writes, project_writes = execute(tmp, scenario, unattended=True)
+            assert value["status"] == "blocked" and state["queued"], value
+            assert not gh_writes and not project_writes
+            value, _, _, _ = execute(tmp, scenario)
+            assert value["status"] == "needs_agent", value
         value, state, gh_writes, project_writes = execute(
             tmp, "happy", projects=tmp / "missing", unattended=True
         )

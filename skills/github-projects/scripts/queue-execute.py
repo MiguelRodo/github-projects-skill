@@ -362,6 +362,8 @@ def main() -> int:
     classified.setdefault("issue", args.issue)
 
     if args.unattended:
+        if classified.get("reason") in {"queue.agent.envelope_invalid", "queue.agent.envelope_malformed", "queue.agent.authority_edited"}:
+            return emit(receipt(classified, "blocked", [], reason=classified.get("reason")))
         # Reviews of either timing must leave the entire item untouched.
         if classified.get("classification") == "needs_agent":
             return emit(receipt(classified, "needs_agent", [], reason=classified.get("reason")))

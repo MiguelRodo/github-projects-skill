@@ -7,17 +7,18 @@ import json
 import sys
 from pathlib import Path
 
-from project_context import authority_payload, memberships, project_identity, select_context, single_request
-from queue_common import flatten_pages, gh_json, table_value
+from project_context import active_authorities, authority_payload, memberships, project_identity, select_context, single_request
+from queue_common import flatten_pages, gh_json
 from subproject import inspect
 
 
-def discover(gh, scopes, explicit=False):
+def discover(gh, scopes, explicit=False, unattended=False):
     login = gh_json(gh, 'api', 'user')['login']
     by_repository = {}
     for scope in scopes:
         by_repository.setdefault(scope[0], []).append(scope)
     candidates = []
+    skipped = 0
     for repository, configured in by_repository.items():
         issues = {}
         for queue in sorted({v[1] for v in configured}):
@@ -34,6 +35,13 @@ def discover(gh, scopes, explicit=False):
                                     f'repos/{repository}/issues/{number}/comments?per_page=100'))
             latest = single_request(comments, login)
             intent = authority_payload(latest) if latest else None
+            if unattended:
+                for comment in active_authorities(comments, login):
+                    body = comment.get('body', '')
+                    structured = any(token in body for token in ('```', '~~~', '{', 'QueueAuthority', 'apiVersion'))
+                    if structured and (not authority_payload(comment)
+                                       or comment.get('created_at') != comment.get('updated_at')):
+                        raise ValueError(f'{repository}#{number}: invalid or edited structured authority')
             if intent:
                 target = intent['spec']['target']
                 if target.get('repository', '').lower() != repository.lower() or target.get('issue') != number:
@@ -46,6 +54,13 @@ def discover(gh, scopes, explicit=False):
                     raise ValueError(f'{repository}#{number}: authority comment was edited')
             live = memberships(gh, repository, number)
             requested = next(iter(managed)) if explicit and len(managed) == 1 else None
+            if unattended and not intent and not requested and len(
+                    {(v['owner'].lower(), v['number']) for v in live} & managed) != 1:
+                # Do not discard an earlier structured request hidden by prose.
+                if any(authority_payload(c) for c in active_authorities(comments, login)):
+                    raise ValueError(f'{repository}#{number}: unresolved structured authority')
+                skipped += 1
+                continue
             try:
                 selected = select_context(managed, live, requested, intent)
             except ValueError as error:
@@ -69,18 +84,24 @@ def discover(gh, scopes, explicit=False):
             candidates.append([repository, str(number), issue['url'], identity, sub_key, root, contract])
     if len(candidates) > 200:
         raise ValueError('more than 200 queue candidates; refine selectors')
-    return candidates
+    return candidates, skipped
 
 
 def main():
+    if sys.argv[1:] == ['--capabilities']:
+        print('github-projects/queue-unattended-discovery/v1')
+        return
     parser = argparse.ArgumentParser()
     parser.add_argument('--gh', required=True)
     parser.add_argument('--scopes', required=True)
     parser.add_argument('--explicit-project', action='store_true')
+    parser.add_argument('--unattended', action='store_true')
     args = parser.parse_args()
     scopes = [line.split('\t') for line in Path(args.scopes).read_text().splitlines()]
-    candidates = discover(args.gh, scopes, args.explicit_project)
+    candidates, skipped = discover(args.gh, scopes, args.explicit_project, args.unattended)
     print('status\t' + ('ready' if candidates else 'empty'))
+    if skipped:
+        print(f'skipped\t{skipped}\tunresolved_context')
     for candidate in candidates:
         if any('\n' in value or '\r' in value or '\t' in value for value in candidate):
             raise ValueError('unsafe queue candidate')

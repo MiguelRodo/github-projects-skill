@@ -723,6 +723,7 @@ if grep -Eq 'Issue write-up style|Issue prose style|Priority mapping status|## C
 fi
 
 bash "$test_dir/queue-preflight.sh"
+python3 "$test_dir/test-unattended-discovery.py"
 bash "$test_dir/queue-classify.sh"
 python3 "$test_dir/test-queue-execute.py"
 python3 "$test_dir/test-admin-body.py"
