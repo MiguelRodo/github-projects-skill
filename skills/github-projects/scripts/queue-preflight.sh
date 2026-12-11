@@ -84,9 +84,19 @@ workspace=""
 repo_selector=""
 project_selector=""
 subproject_selector=""
+unattended=0
+
+if [ "$#" -eq 1 ] && [ "$1" = "--capabilities" ]; then
+  script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  exec python3 "$script_dir/queue-discover.py" --capabilities
+fi
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
+    --unattended)
+      unattended=1
+      shift
+      ;;
     --workspace)
       [ "$#" -ge 2 ] || die "--workspace requires a path"
       workspace="$2"
@@ -281,5 +291,6 @@ fi
 sort -u "$scopes" -o "$scopes"
 
 args=(--gh "$gh_bin" --scopes "$scopes")
+[ "$unattended" -eq 0 ] || args+=(--unattended)
 [ -z "$project_selector" ] || args+=(--explicit-project)
 python3 "$script_dir/queue-discover.py" "${args[@]}"

@@ -215,9 +215,9 @@ class Context(unittest.TestCase):
             path = Path(directory)/'contract.md'
             path.write_text(FIELD)
             scope = ['octo/issues','pj:implement-chat','project:work','-','work','-',directory,str(path)]
-            self.assertEqual(discovery.discover('gh',[scope])[0][1], '42')
+            self.assertEqual(discovery.discover('gh',[scope])[0][0][1], '42')
             with patch.object(discovery, 'memberships', return_value=[]):
-                self.assertEqual(discovery.discover('gh',[scope])[0][1], '42')
+                self.assertEqual(discovery.discover('gh',[scope])[0][0][1], '42')
 
     def test_field_plan_set_clear_preserves_labels(self):
         fake = Fake()
