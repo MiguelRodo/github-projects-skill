@@ -431,6 +431,13 @@ def main() -> None:
             assert state["queued"] and state["open"]
             assert not gh_writes and not project_writes
             assert "agentContext" not in value and "reviewContext" not in value
+        value, state, gh_writes, project_writes = execute(
+            tmp, "happy", projects=tmp / "missing", unattended=True
+        )
+        assert value["status"] == "blocked", value
+        assert value["reason"] == "queue.execute.projects_unavailable"
+        assert not gh_writes and not project_writes and state["queued"]
+        assert "agentContext" not in value
         value, state, _, _ = execute(tmp, "happy", unattended=True)
         assert value["status"] == "applied_verified" and not state["queued"]
 
