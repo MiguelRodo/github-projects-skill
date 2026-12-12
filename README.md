@@ -12,18 +12,25 @@ reads complete Project item sets, and supports issue and Project item changes
 with a plan before applying them and an independent check afterwards. It can
 also report whether a newer release exists.
 
-The [public guide](https://miguelrodo.github.io/projects/) covers both
-this repository and `projects`, which coordinates project setup and
-supplies the local `pj` agent launcher.
+## Which tool do I need?
+
+| Goal | Start here |
+| --- | --- |
+| Ask an agent to manage issues in a repository | Install the `github-projects` skill in that repository and run the [guided setup](#2-install-the-skill-in-the-repository). |
+| Check existing settings locally | Run `bash .agents/skills/github-projects/scripts/validate-contract.sh .` in the configured checkout. |
+| Preview and apply changes from the terminal | Install the optional [projects CLI](docs/cli.md) from this repository. |
+| Launch an agent in a local planning workspace | Install [pj](https://github.com/MiguelRodo/pj) separately. |
+| Set up a whole project across Drive, GitHub and ChatGPT | Use [project-bootstrap](https://miguelrodo.github.io/projects/) from the separate `MiguelRodo/projects` repository. |
 
 Release maintainers should use the [Go release and APT guide](docs/releasing.md).
 
 ## Before you start
 
-You need Git, Bash and [GitHub CLI](https://cli.github.com/) 2.96 or newer on the computer where the repository is checked out. Check GitHub CLI with:
+For the Linux setup below, use Git, Bash, Python 3 and [GitHub CLI](https://cli.github.com/) 2.96 or newer on the computer where the repository is checked out. Check GitHub CLI with:
 
 ```text
 gh --version
+gh skill install --help
 ```
 
 The commands below are one line each. They work in Bash, Git Bash and WSL. They also work from PowerShell when `bash` is installed and available as a command.
@@ -64,10 +71,19 @@ If one repository manages several Projects, have the first Project number ready.
 
 ## 2. Install the skill in the repository
 
-Open a terminal in the repository and run:
+From the root of your Git checkout, install the skill for this repository.
+A user-wide installation alone does not put the scripts in this checkout.
 
 ```text
-gh skill install MiguelRodo/github-projects-skill github-projects --agent universal --scope project
+gh skill install MiguelRodo/github-projects-skill github-projects --agent universal --scope project --pin main
+```
+
+Run the next command when you want to connect the repository to a Project.
+It can write `.projects/project.md` and `AGENTS.md`. If the optional `projects`
+command is installed, guided setup can also apply fields and the Backlog view
+on GitHub. Organisation-wide schema changes require separate approval.
+
+```text
 bash .agents/skills/github-projects/scripts/init-project.sh
 ```
 
