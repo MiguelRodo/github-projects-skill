@@ -58,10 +58,11 @@ class Install(unittest.TestCase):
                         asset["digest"] = "sha256:" + hashlib.sha256(payload).hexdigest()
                         release["immutable"] = True
                         with patch.object(installer.shutil, "which", side_effect=lambda n: "gh" if n=="gh" else None), \
-                                patch.object(installer.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "gh")):
+                                patch.object(installer.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "gh")) as verify:
                             with self.assertRaises(subprocess.CalledProcessError):
                                 installer.install("1.2.3")
                         self.assertFalse(exe.exists())
+                        self.assertIs(verify.call_args.kwargs["check"], True)
                         release["immutable"] = False
                         if os.name == "posix":
                             local = exe.parent.parent
@@ -70,7 +71,18 @@ class Install(unittest.TestCase):
                             with self.assertRaisesRegex(SystemExit, "private"):
                                 installer.install("1.2.3")
                             self.assertFalse(exe.exists())
+                            local.chmod(0o555)
+                            with self.assertRaisesRegex(SystemExit,"private"):
+                                installer.install("1.2.3")
+                            local.chmod(0o700)
                             local.rmdir()
+                        backup = exe.parent / ".projects-self-update"
+                        backup.mkdir(parents=True)
+                        with self.assertRaisesRegex(SystemExit, "rollback"):
+                            installer.install("1.2.3")
+                        backup.rmdir()
+                        exe.parent.rmdir()
+                        exe.parent.parent.rmdir()
                         mask = os.umask(0o002)
                         try:
                             installer.install("1.2.3")

@@ -1,4 +1,4 @@
-github.com/MiguelRodo/actions/selfupdate v0.0.0-20261213065704-a3dfaa708916 h1:MFWfuTvU8wHKW0T4f+5Xf+IAAagVRpZ8AfU9+jxnaug=
-github.com/MiguelRodo/actions/selfupdate v0.0.0-20261213065704-a3dfaa708916/go.mod h1:QaBJGF9N2x9TtnKROtkIPFSaN/feCaaei6WPpjTwM08=
+github.com/MiguelRodo/actions/selfupdate v0.0.0-20261213070554-f5f45aa44db1 h1:iwVnRO97sMNfhF4di5xZHnORr3i7iohzdR8JQMbV/xU=
+github.com/MiguelRodo/actions/selfupdate v0.0.0-20261213070554-f5f45aa44db1/go.mod h1:QaBJGF9N2x9TtnKROtkIPFSaN/feCaaei6WPpjTwM08=
 golang.org/x/sys v0.20.0 h1:Od9JTbYCk261bKm4M/mw7AklTlFYIa0bIp9BgSm1S8Y=
 golang.org/x/sys v0.20.0/go.mod h1:/VUhepiaJMQUp4+oa/7Zr1D23ma6VTLIYjOOTFZPUcA=

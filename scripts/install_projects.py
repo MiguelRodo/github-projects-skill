@@ -32,6 +32,8 @@ def install(version):
     dest = Path.home() / ".local" / "bin" / name
     if shutil.which("projects") or os.path.lexists(dest):
         raise SystemExit("Found an installation. Use its upgrade command instead.")
+    if os.path.lexists(dest.parent / ".projects-self-update"):
+        raise SystemExit("Keep the old rollback directory elsewhere before reinstalling")
     if os.name == "posix" and os.geteuid() == 0:
         raise SystemExit("Run as your ordinary user")
     if dest.parent.resolve() != dest.parent:
@@ -82,7 +84,7 @@ def install(version):
             raise SystemExit("Refusing a redirected installation directory")
         if os.name == "posix":
             info = folder.stat()
-            if info.st_uid != os.geteuid() or info.st_mode & 0o022:
+            if info.st_uid != os.geteuid() or info.st_mode & 0o222 != 0o200:
                 raise SystemExit("Installation directory must be yours and private to write")
     with tempfile.TemporaryDirectory(dir=dest.parent) as stage:
         staged = Path(stage) / name
