@@ -1,6 +1,6 @@
 {
   "name": "projectctl Development",
-  "image": "ghcr.io/miguelrodo/devcontainers-projects:v1.0.0",
+  "image": "ghcr.io/miguelrodo/devcontainers-projects@sha256:114b054202dedb71dccad06bbd4337aae1cdf372010c4b4f47b79e9a0f8af34a",
   "remoteUser": "vscode",
   "postCreateCommand": "if [ -f go.mod ]; then go mod download; fi",
   "customizations": {
