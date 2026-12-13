@@ -3,6 +3,6 @@ module github.com/MiguelRodo/github-projects-skill
 go 1.25
 
 require (
-	github.com/MiguelRodo/actions/selfupdate v0.0.0-20261213070554-f5f45aa44db1
+	github.com/MiguelRodo/actions/selfupdate v0.0.0-20261213072202-deb2ddd54d56
 	golang.org/x/sys v0.20.0 // indirect
 )
