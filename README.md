@@ -18,11 +18,25 @@ also report whether a newer release exists.
 | --- | --- |
 | Ask an agent to manage issues in a repository | Install the `github-projects` skill in that repository and run the [guided setup](#2-install-the-skill-in-the-repository). |
 | Check existing settings locally | Run `bash .agents/skills/github-projects/scripts/validate-contract.sh .` in the configured checkout. |
-| Preview and apply changes from the terminal | Install the optional [projects CLI](docs/cli.md) from this repository. |
+| Preview and apply changes from the terminal | Install the optional CLI [in your home directory](docs/cli.md#install-in-your-home-directory) or [through APT](docs/cli.md#install-on-ubuntu-or-debian). |
 | Launch an agent in a local planning workspace | Install [pj](https://github.com/MiguelRodo/pj) separately. |
 | Set up a whole project across Drive, GitHub and ChatGPT | Use [project-bootstrap](https://miguelrodo.github.io/projects/) from the separate `MiguelRodo/projects` repository. |
 
 Release maintainers should use the [Go release and APT guide](docs/releasing.md).
+
+## Install or update the optional CLI
+
+On Linux (including HPC), macOS and Windows, the
+[standalone installer](docs/cli.md#install-in-your-home-directory) verifies a
+[GitHub Release](https://github.com/MiguelRodo/github-projects-skill/releases)
+and installs `projects` under your home directory. Select `latest` or a specific
+stable version. No checkout or administrator access is needed.
+
+Run `projects update check` for a read-only release check. Version 0.6.0
+predates `self-update`. Check `projects --help` before following the
+[standalone update and rollback instructions](docs/cli.md#update-a-standalone-release).
+For a managed installation, use its package manager. The CLI and the
+[repository skill](#update-the-installed-skill) have separate update commands.
 
 ## Before you start
 

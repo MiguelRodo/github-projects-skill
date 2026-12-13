@@ -108,6 +108,8 @@ func (g *commandGroup) usage() string {
 	return builder.String()
 }
 
+const selfUpdateUsage = "projects self-update [--check] [--version X.Y.Z] | projects self-update --rollback"
+
 func usageText() string {
 	var builder strings.Builder
 	builder.WriteString("projects is an optional, deterministic backend for GitHub Project administration.\n\nUsage:\n")
@@ -118,8 +120,10 @@ func usageText() string {
 			all = append(all, command)
 		}
 	}
+	builder.WriteString("  " + selfUpdateUsage + "\n")
 	builder.WriteString("  projects version [--json]    (also --version, -v)\n\nCommands:\n")
 	writeCommandRows(&builder, all)
+	fmt.Fprintf(&builder, "  %-34s%s\n", "self-update", "Check, update or roll back a standalone installation.")
 	fmt.Fprintf(&builder, "  %-34s%s\n", "version", "Show the installed build version.")
 	builder.WriteString(`
 Commands that read the contract use --root when given; otherwise they use the
@@ -168,6 +172,9 @@ func helpRequested(args []string) bool {
 
 func runHelpTopic(ctx context.Context, topic []string, stdout, stderr io.Writer) int {
 	switch topic[0] {
+	case "self-update":
+		fmt.Fprintln(stdout, selfUpdateUsage)
+		return 0
 	case "version":
 		return runVersion([]string{"--help"}, stdout, stdout)
 	case "help":

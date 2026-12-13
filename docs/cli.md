@@ -8,6 +8,72 @@ interprets a user's request and applies its safety rules.
 The CLI is optional. Keep using the repository scripts or direct `gh` and API
 operations when it is not installed or does not support the requested change.
 
+## Install in your home directory
+
+For a fresh install on Linux (including HPC), macOS or Windows, download
+[install_projects.py](../scripts/install_projects.py) from a reviewed revision
+of this repository. On GitHub, open the file and choose **Download raw file**.
+Use Python 3.9 or later on amd64 or arm64.
+Check for an existing command with `type -a projects` or
+`Get-Command projects -All` first. Keep using the original installer if present.
+
+On Linux or macOS, run this from the download directory.
+
+```bash
+python3 install_projects.py --version latest
+export PATH="$HOME/.local/bin:$PATH"
+projects --version
+```
+
+On Windows, run this in PowerShell.
+
+```powershell
+py -3 install_projects.py --version latest
+$env:Path = "$HOME\.local\bin;$env:Path"
+projects --version
+```
+
+Replace `latest` with the exact version without a leading `v`, for example
+`0.6.0`. Add the directory to your user PATH to keep it across sessions.
+The installer refuses to replace an existing file or shadow a command on PATH.
+The directory must support hard links.
+
+## Update a standalone release
+
+Check `projects --help` for `self-update` first. [Version 0.6.0](https://github.com/MiguelRodo/github-projects-skill/releases/tag/v0.6.0)
+and earlier releases lack this command. The commands below require a build
+that includes it and a [target release](https://github.com/MiguelRodo/github-projects-skill/releases)
+with a raw binary for your platform.
+
+```bash
+projects self-update --check
+projects self-update
+projects self-update --version X.Y.Z
+projects self-update --rollback
+```
+
+`--check` reports the target without writing. The default follows GitHub's
+latest stable release and skips equal and older versions. Explicit versions can
+downgrade. Rollback swaps in the previous verified local copy without fetching
+anything. `projects update check` remains a separate read-only operation.
+
+When the new release is available, migrate from an older standalone build by
+moving your executable out of PATH, keeping it as a backup and rerunning
+[the installer](#install-in-your-home-directory). Restore the backup if needed.
+The updater supports your own executable in `~/.local/bin`, `~/bin` or `~/.bin`.
+Resolve multiple installations on PATH first. Keep using [APT](#install-on-ubuntu-or-debian)
+for Debian packages and rebuild root-owned containers to change the installed version.
+These commands leave installed skills and repository contracts unchanged.
+
+Both paths trust GitHub's release metadata over HTTPS. Installation verifies
+the archive SHA-256 and extracts only the expected command. Updates verify
+the platform binary SHA-256 before replacing it. Missing or mismatched
+digests stop the operation. For immutable releases, both use
+`gh release verify-asset` when GitHub CLI is available. Use a recent,
+authenticated `gh`. A failed verification stops the install or update.
+Without `gh`, both rely on the GitHub API digest. A digest alone cannot
+protect against a publisher replacing a mutable release and its metadata.
+
 ## Install on Ubuntu or Debian
 
 Miguel's signed APT repository is already hosted on GitHub Pages. These are
@@ -335,6 +401,7 @@ projects update check --json
 `sudo`. Release packages carry their version. A `go install ...@vX.Y.Z` build
 reports that module version; a local or pseudo-version build reports itself as
 a development build and is not compared.
+For replacement or rollback, see [Update a standalone release](#update-a-standalone-release).
 
 ## Output and failures
 

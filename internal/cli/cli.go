@@ -11,6 +11,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
+	"github.com/MiguelRodo/actions/selfupdate"
 	"github.com/MiguelRodo/github-projects-skill/internal/buildinfo"
 	"github.com/MiguelRodo/github-projects-skill/internal/contract"
 	"github.com/MiguelRodo/github-projects-skill/internal/githubcli"
@@ -29,6 +30,18 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, client gi
 			return runHelpTopic(ctx, args[1:], stdout, stderr)
 		}
 		fmt.Fprint(stdout, usageText())
+		return 0
+	case "self-update":
+		if helpRequested(args[1:]) {
+			fmt.Fprintln(stdout, selfUpdateUsage)
+			return 0
+		}
+		if err := selfupdate.Run("projects", "github-projects-skill", buildinfo.Current().Version, args[1:]); err != nil {
+			if errors.Is(err, selfupdate.ErrUsage) {
+				return usageError(stderr, "self-update: "+err.Error())
+			}
+			return operationError(stderr, "self-update", err)
+		}
 		return 0
 	case "version", "--version", "-v":
 		return runVersion(args[1:], stdout, stderr)
