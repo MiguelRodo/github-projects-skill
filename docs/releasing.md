@@ -1,9 +1,9 @@
 # Release `projects`
 
 Releases use the Go-specific action in `MiguelRodo/actions`. The workflow creates
-the semantic version tag and its floating aliases, runs GoReleaser, attaches
-checksummed binaries, archives and Debian packages to the GitHub Release, then publishes
-the `.deb` files to `MiguelRodo/apt-miguelrodo`.
+the semantic version tag and runs GoReleaser. It uploads binaries, archives,
+Debian packages and checksums before publishing the immutable release.
+Signed APT publication follows. The action then updates eligible floating tags.
 
 Use GoReleaser v2. Keep both archive formats and raw binaries for Linux,
 macOS and Windows on amd64 and arm64. The home-directory installer reads
@@ -81,6 +81,10 @@ gh run watch --repo MiguelRodo/github-projects-skill
 Do not set both `version` and `bump_type`. `version_force` is an escape hatch
 for an intentional version jump or downgrade, and should normally remain
 false.
+
+After publication, keep the immutable tag and release intact. If APT failed,
+verify and import the original Debian assets from that release, then check
+the archive ledger and floating tags before announcing it.
 
 ## Verify the result
 

@@ -1,4 +1,4 @@
-# MiguelRodo/actions/go-version-release@v3 uses GoReleaser v2.
+# The release workflow pins the shared action and its GoReleaser defaults.
 version: 2
 
 project_name: projects
