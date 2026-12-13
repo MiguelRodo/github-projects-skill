@@ -9,6 +9,10 @@ Use GoReleaser v2. Keep both archive formats and raw binaries for Linux,
 macOS and Windows on amd64 and arm64. The home-directory installer reads
 archives. Self-update expects `projects_<os>_<arch>` with an additional
 `.exe` on Windows. Confirm that GitHub reports a SHA-256 for every asset.
+Releases through 0.6.0 contain archives and Debian packages only.
+Before announcing [self-update](cli.md#update-a-standalone-release),
+check the release assets and confirm the published binary lists
+`self-update` in `projects --help`.
 
 ## One-time repository setup
 
