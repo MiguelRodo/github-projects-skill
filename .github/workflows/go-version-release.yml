@@ -23,6 +23,10 @@ on:
         required: false
         default: MiguelRodo/apt-miguelrodo
 
+concurrency:
+  group: github-projects-skill-release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -34,8 +38,21 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Require signed APT publication
+        if: inputs.apt_repo != ''
+        env:
+          APT_SIGNING_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          APT_REPO_TOKEN: ${{ secrets.APT_REPO_TOKEN }}
+        run: |
+          test -n "$APT_SIGNING_KEY"
+          test -n "$APT_REPO_TOKEN"
+      - name: Install APT metadata tools
+        if: inputs.apt_repo != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apt-utils dpkg-dev
       - name: Build and publish the release
-        uses: MiguelRodo/actions/go-version-release@bf850afe48d42ac221079cfede39021d0574c15a # v3.0.0
+        uses: MiguelRodo/actions/go-version-release@c84c08fd2f70b83f1785ff2be43bee4e4627da9f # v4.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           apt_repo_token: ${{ secrets.APT_REPO_TOKEN }}
