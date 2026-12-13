@@ -61,6 +61,10 @@ archives:
       - goos: windows
         formats:
           - zip
+  - id: release-binaries
+    formats:
+      - binary
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
 
 nfpms:
   - id: projects

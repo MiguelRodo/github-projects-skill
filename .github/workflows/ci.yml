@@ -41,6 +41,9 @@ jobs:
           test -f skills/github-projects/references/local-implementation-queue.md
           test ! -e .github/workflows/project-admin-bridge.yml
 
+      - name: Test the standalone installer offline
+        run: python3 -B scripts/test_install_projects.py
+
       - name: Test projects CLI
         run: go test -race ./...
 

@@ -1,0 +1,4 @@
+github.com/MiguelRodo/actions/selfupdate v0.0.0-20261213064009-a5afae7244f2 h1:4oxpPmOyWHhiz3TCS61l0in+7AOC0Snjp3Sk06V0wpA=
+github.com/MiguelRodo/actions/selfupdate v0.0.0-20261213064009-a5afae7244f2/go.mod h1:QaBJGF9N2x9TtnKROtkIPFSaN/feCaaei6WPpjTwM08=
+golang.org/x/sys v0.20.0 h1:Od9JTbYCk261bKm4M/mw7AklTlFYIa0bIp9BgSm1S8Y=
+golang.org/x/sys v0.20.0/go.mod h1:/VUhepiaJMQUp4+oa/7Zr1D23ma6VTLIYjOOTFZPUcA=

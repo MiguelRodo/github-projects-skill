@@ -180,3 +180,16 @@ func TestExplicitRootIsNotDiscovered(t *testing.T) {
 		t.Fatalf("exit %d, stderr %q", exitCode, stderr)
 	}
 }
+
+func TestSelfUpdate(t *testing.T) {
+	for _, args := range [][]string{{"--help"}, {"self-update", "--help"}, {"help", "self-update"}} {
+		code, out, err := run(t, args...)
+		if code != 0 || err != "" || !strings.Contains(out, "projects self-update [--check]") {
+			t.Fatalf("%v: exit %d, output %q, stderr %q", args, code, out, err)
+		}
+	}
+	code, _, err := run(t, "self-update", "--rollback", "--check")
+	if code == 0 || !strings.Contains(err, "projects: self-update:") {
+		t.Fatalf("incompatible options: exit %d, stderr %q", code, err)
+	}
+}

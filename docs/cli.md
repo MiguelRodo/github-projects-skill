@@ -8,6 +8,64 @@ interprets a user's request and applies its safety rules.
 The CLI is optional. Keep using the repository scripts or direct `gh` and API
 operations when it is not installed or does not support the requested change.
 
+## Install in your home directory
+
+For a fresh install on Linux (including HPC), macOS or Windows, download
+[install_projects.py](../scripts/install_projects.py) from a reviewed revision
+of this repository. It needs Python 3.9+ and supports amd64 and arm64.
+Check for an existing command with `type -a projects` or
+`Get-Command projects -All` first. Keep using the original installer if present.
+
+On Linux or macOS, run this from the download directory.
+
+```bash
+python3 install_projects.py --version latest
+export PATH="$HOME/.local/bin:$PATH"
+projects --version
+```
+
+On Windows, run this in PowerShell.
+
+```powershell
+py -3 install_projects.py --version latest
+$env:Path = "$HOME\.local\bin;$env:Path"
+projects --version
+```
+
+Replace `latest` with the exact version without a leading `v`, for example
+`0.6.0`. Add the directory to your user PATH to keep it across sessions.
+The installer refuses to replace an existing file or shadow a command on PATH.
+The directory must support hard links.
+
+## Update a standalone release
+
+```bash
+projects self-update --check
+projects self-update
+projects self-update --version X.Y.Z
+projects self-update --rollback
+```
+
+`--check` reports the target without writing. The default follows GitHub's
+latest stable release and skips equal and older versions. Explicit versions can
+downgrade. Rollback swaps in the previous verified local copy without fetching
+anything. `projects update check` remains a separate read-only operation.
+
+Self-update requires a release that includes the command and a target release
+with raw binaries. Older archives such as 0.6.0 remain installable. To move
+from an older standalone build, move your existing executable out of PATH,
+keep it as a backup, and run the installer. Restore the backup if needed.
+Use the native upgrade command for a package-managed installation. Rebuild
+a root-owned container instead of using elevated privileges to update it.
+These commands leave installed skills and repository contracts unchanged.
+
+Both paths trust GitHub's release metadata over HTTPS. Installation verifies
+the archive SHA-256 and extracts only the expected command. Updates verify
+the platform binary SHA-256 before replacing it. Missing or mismatched
+digests stop the operation. For immutable releases, both use
+`gh release verify-asset` when GitHub CLI is available. A digest alone cannot
+protect against a publisher replacing a mutable release and its metadata.
+
 ## Install on Ubuntu or Debian
 
 Miguel's signed APT repository is already hosted on GitHub Pages. These are
