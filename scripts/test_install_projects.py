@@ -3,6 +3,8 @@
 import hashlib
 import io
 import json
+import os
+import subprocess
 from pathlib import Path
 import tarfile
 import tempfile
@@ -54,7 +56,28 @@ class Install(unittest.TestCase):
                             installer.install("latest")
                         self.assertFalse(exe.exists())
                         asset["digest"] = "sha256:" + hashlib.sha256(payload).hexdigest()
-                        installer.install("1.2.3")
+                        release["immutable"] = True
+                        with patch.object(installer.shutil, "which", side_effect=lambda n: "gh" if n=="gh" else None), \
+                                patch.object(installer.subprocess, "run", side_effect=subprocess.CalledProcessError(1, "gh")):
+                            with self.assertRaises(subprocess.CalledProcessError):
+                                installer.install("1.2.3")
+                        self.assertFalse(exe.exists())
+                        release["immutable"] = False
+                        if os.name == "posix":
+                            local = exe.parent.parent
+                            local.mkdir()
+                            local.chmod(0o775)
+                            with self.assertRaisesRegex(SystemExit, "private"):
+                                installer.install("1.2.3")
+                            self.assertFalse(exe.exists())
+                            local.rmdir()
+                        mask = os.umask(0o002)
+                        try:
+                            installer.install("1.2.3")
+                        finally:
+                            os.umask(mask)
+                        if os.name == "posix":
+                            self.assertEqual(local.stat().st_mode & 0o022, 0)
                         self.assertEqual(exe.read_bytes(), b"sample")
                         with self.assertRaisesRegex(SystemExit, "Found an installation"):
                             installer.install("latest")

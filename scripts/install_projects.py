@@ -76,11 +76,14 @@ def install(version):
             binary = files.extractfile(matches[0]).read()
     if not binary:
         raise SystemExit("Empty executable")
-    dest.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    if os.name == "posix":
-        info = dest.parent.stat()
-        if info.st_uid != os.geteuid() or info.st_mode & 0o022:
-            raise SystemExit("Installation directory must be yours and private to write")
+    for folder in (dest.parent.parent, dest.parent):
+        folder.mkdir(mode=0o700, exist_ok=True)
+        if folder.resolve() != folder:
+            raise SystemExit("Refusing a redirected installation directory")
+        if os.name == "posix":
+            info = folder.stat()
+            if info.st_uid != os.geteuid() or info.st_mode & 0o022:
+                raise SystemExit("Installation directory must be yours and private to write")
     with tempfile.TemporaryDirectory(dir=dest.parent) as stage:
         staged = Path(stage) / name
         staged.write_bytes(binary)
@@ -90,6 +93,6 @@ def install(version):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--version", default="latest", help="latest or X.Y.Z")
     install(parser.parse_args().version)

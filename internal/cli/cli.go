@@ -37,6 +37,9 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer, client gi
 			return 0
 		}
 		if err := selfupdate.Run("projects", "github-projects-skill", buildinfo.Current().Version, args[1:]); err != nil {
+			if errors.Is(err, selfupdate.ErrUsage) {
+				return usageError(stderr, "self-update: "+err.Error())
+			}
 			return operationError(stderr, "self-update", err)
 		}
 		return 0

@@ -188,8 +188,10 @@ func TestSelfUpdate(t *testing.T) {
 			t.Fatalf("%v: exit %d, output %q, stderr %q", args, code, out, err)
 		}
 	}
-	code, _, err := run(t, "self-update", "--rollback", "--check")
-	if code == 0 || !strings.Contains(err, "projects: self-update:") {
-		t.Fatalf("incompatible options: exit %d, stderr %q", code, err)
+	for _, args := range [][]string{{"self-update", "--rollback", "--check"}, {"self-update", "--bogus"}} {
+		code, _, err := run(t, args...)
+		if code != 2 || !strings.Contains(err, "self-update:") {
+			t.Fatalf("incompatible options: exit %d, stderr %q", code, err)
+		}
 	}
 }
